@@ -23,11 +23,7 @@ pp.write_text(t.replace(old_ruff, new_ruff, 1), encoding="utf-8")
 db = Path(".github/workflows/deploy-and-build.yml")
 dt = db.read_text(encoding="utf-8")
 old_pyi = """      - name: Bundle standalone native desktop app
-        run: |
-          pyinstaller --noconfirm --onefile --windowed --name DampedOscillatorLab \\
-            --add-data "web${{ matrix.sep }}web" \\
-            --add-data "experiments${{ matrix.sep }}experiments" \\
-            run_app.py"""
+        run: pyinstaller --noconfirm --onefile --windowed --name DampedOscillatorLab --add-data "web${{ matrix.sep }}web" --add-data "experiments${{ matrix.sep }}experiments" run_app.py"""
 new_pyi = '      - name: Bundle standalone native desktop app\n        run: pyinstaller --noconfirm --onefile --windowed --name DampedOscillatorLab --add-data "web${{ matrix.sep }}web" --add-data "experiments${{ matrix.sep }}experiments" run_app.py'
 assert old_pyi in dt, "deploy-and-build.yml block not found"
 db.write_text(dt.replace(old_pyi, new_pyi, 1), encoding="utf-8")
