@@ -1,0 +1,21 @@
+{
+  "name": "Liouville Trace Invariant Lyapunov Validation",
+  "category": "validation",
+  "description": "Verifies Benettin-Wolf QR exponent sum equals -delta to high precision.",
+  "model": "duffing",
+  "analysis": "lyapunov",
+  "parameters": {
+    "delta": 0.3,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "omega": 1.2
+  },
+  "initial_state": [
+    0.1,
+    0.0
+  ],
+  "t_end": 250.0,
+  "solver": "auto",
+  "seed": 42
+}

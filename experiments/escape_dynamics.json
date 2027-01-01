@@ -1,0 +1,21 @@
+{
+  "name": "Helmholtz Potential Escape Dynamics",
+  "category": "escape",
+  "description": "[REPAIRED from 1-byte defect] Barrier-crossing escape statistics over Thompson-Stewart cubic potential.",
+  "model": "helmholtz",
+  "analysis": "escape",
+  "parameters": {
+    "beta": 0.1,
+    "F": 0.125,
+    "omega": 0.85,
+    "n_ensemble": 400,
+    "escape_x": 2.0
+  },
+  "initial_state": [
+    0.0,
+    0.0
+  ],
+  "t_end": 100.0,
+  "solver": "auto",
+  "seed": 42
+}

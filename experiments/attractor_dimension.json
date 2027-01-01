@@ -1,0 +1,23 @@
+{
+  "name": "Strange Attractor Dimension Benchmark",
+  "category": "chaos",
+  "description": "Kaplan-Yorke, Grassberger-Procaccia D2, and Takens MLE dimensions on chaotic Holmes Duffing.",
+  "model": "duffing",
+  "analysis": "dimension",
+  "parameters": {
+    "delta": 0.3,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "omega": 1.2,
+    "n_poincare": 1200,
+    "theiler": 10
+  },
+  "initial_state": [
+    0.1,
+    0.0
+  ],
+  "t_end": 400.0,
+  "solver": "auto",
+  "seed": 42
+}

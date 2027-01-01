@@ -1,0 +1,21 @@
+{
+  "name": "Intermittency Near Tangent Bifurcation",
+  "category": "chaos",
+  "description": "Long-trajectory stroboscopic analysis probing intermittent laminar/chaotic switching near gamma=0.385.",
+  "model": "duffing",
+  "analysis": "intermittency",
+  "parameters": {
+    "delta": 0.3,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.385,
+    "omega": 1.2
+  },
+  "initial_state": [
+    0.1,
+    0.0
+  ],
+  "t_end": 300.0,
+  "solver": "auto",
+  "seed": 42
+}

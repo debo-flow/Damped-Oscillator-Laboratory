@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "damped-oscillator-laboratory"
+version = "3.0.0"
+description = "Cross-OS computational physics laboratory (Windows, macOS, Linux, Android, iOS) for linear, coupled, nonlinear, stiff, and chaotic oscillators."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=2.0,<3.0",
+    "scipy>=1.14,<2.0",
+    "pandas>=2.2,<4.0",
+    "pydantic>=2.11,<3.0",
+]
+
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=5.3",
+    "pyinstaller>=6.10",
+]
+dev = [
+    "pytest>=9.0,<10.0",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+dolab-app = "dolab._launcher:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--strict-markers -ra"
+markers = [
+    "slow: computationally intensive verification tests",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "NPY201"]

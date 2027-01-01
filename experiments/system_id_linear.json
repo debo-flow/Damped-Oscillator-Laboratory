@@ -1,0 +1,20 @@
+{
+  "name": "Linear Oscillator Parameter & DMD Identification",
+  "category": "sysid",
+  "description": "Noisy damped linear oscillator benchmark for NLS parameter estimation, SINDy, and delay-coordinate DMD.",
+  "model": "linear",
+  "analysis": "sysid_linear",
+  "parameters": {
+    "m": 1.0,
+    "c": 0.35,
+    "k": 4.0,
+    "noise_std": 0.02
+  },
+  "initial_state": [
+    1.2,
+    -0.4
+  ],
+  "t_end": 15.0,
+  "solver": "auto",
+  "seed": 42
+}

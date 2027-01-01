@@ -1,0 +1,21 @@
+{
+  "name": "Period-1 Forced Duffing Orbit",
+  "category": "duffing",
+  "description": "Regular period-1 orbit confined to a single potential well (gamma=0.20, K=0.0).",
+  "model": "duffing",
+  "analysis": "lyapunov",
+  "parameters": {
+    "delta": 0.3,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.2,
+    "omega": 1.2
+  },
+  "initial_state": [
+    0.1,
+    0.0
+  ],
+  "t_end": 200.0,
+  "solver": "auto",
+  "seed": 42
+}

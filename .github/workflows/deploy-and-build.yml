@@ -1,0 +1,66 @@
+name: Deploy PWA & Build Native Desktop Apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy-pwa:
+    name: Deploy Universal Web App / PWA (Android, iOS, Win, macOS, Linux)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-desktop:
+    name: Build Native Executable (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: DampedOscillatorLab-Windows
+            sep: ";"
+          - os: macos-latest
+            artifact: DampedOscillatorLab-macOS
+            sep: ":"
+          - os: ubuntu-latest
+            artifact: DampedOscillatorLab-Linux
+            sep: ":"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Linux WebKitGTK (Ubuntu only)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-webkit2-4.1 || true
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview pyinstaller
+      - name: Bundle standalone native desktop app
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name DampedOscillatorLab \
+            --add-data "web${{ matrix.sep }}web" \
+            --add-data "experiments${{ matrix.sep }}experiments" \
+            run_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*

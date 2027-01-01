@@ -1,0 +1,25 @@
+{
+  "name": "Fourth-Order RK4 Convergence Study",
+  "category": "validation",
+  "description": "Step-halving convergence verification against exact undamped harmonic oscillator solution.",
+  "model": "linear",
+  "analysis": "convergence",
+  "parameters": {
+    "m": 1.0,
+    "c": 0.0,
+    "k": 4.0,
+    "dts": [
+      0.1,
+      0.05,
+      0.025,
+      0.0125
+    ]
+  },
+  "initial_state": [
+    1.0,
+    0.0
+  ],
+  "t_end": 10.0,
+  "solver": "auto",
+  "seed": 42
+}

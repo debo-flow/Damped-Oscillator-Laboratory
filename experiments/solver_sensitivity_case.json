@@ -1,0 +1,19 @@
+{
+  "name": "Stiff Van der Pol Solver Sensitivity Benchmark",
+  "category": "validation",
+  "description": "Compares explicit RK45 vs. implicit Radau with analytic Jacobian on stiff relaxation oscillations (mu=100).",
+  "model": "van_der_pol",
+  "analysis": "solver_sensitivity",
+  "parameters": {
+    "mu": 100.0,
+    "A": 0.0,
+    "omega": 1.0
+  },
+  "initial_state": [
+    2.0,
+    0.0
+  ],
+  "t_end": 250.0,
+  "solver": "auto",
+  "seed": 42
+}

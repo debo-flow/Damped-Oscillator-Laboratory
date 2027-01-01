@@ -1,0 +1,21 @@
+{
+  "name": "Chaotic Saddle & Unstable Invariant Set",
+  "category": "escape",
+  "description": "[REPAIRED from 1-byte defect] Ensemble survival distribution probing the chaotic saddle in a driven Helmholtz well.",
+  "model": "helmholtz",
+  "analysis": "escape",
+  "parameters": {
+    "beta": 0.1,
+    "F": 0.11,
+    "omega": 0.85,
+    "n_ensemble": 400,
+    "escape_x": 2.0
+  },
+  "initial_state": [
+    0.0,
+    0.0
+  ],
+  "t_end": 120.0,
+  "solver": "auto",
+  "seed": 42
+}

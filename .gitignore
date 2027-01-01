@@ -1,13 +1,24 @@
-# Python caches
+# Python caches & build artifacts
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
 
 # Virtual environments
 venv/
 .venv/
 env/
 
-# Results (Keep the directory, ignore the generated plots)
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated results
 results/*
 !results/.gitkeep
-

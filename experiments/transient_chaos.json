@@ -1,0 +1,21 @@
+{
+  "name": "Transient Chaos Lifetime Statistics",
+  "category": "escape",
+  "description": "Exponential survival decay rate and escape-time distribution in a leaky Helmholtz potential.",
+  "model": "helmholtz",
+  "analysis": "escape",
+  "parameters": {
+    "beta": 0.1,
+    "F": 0.115,
+    "omega": 0.85,
+    "n_ensemble": 400,
+    "escape_x": 2.0
+  },
+  "initial_state": [
+    0.0,
+    0.0
+  ],
+  "t_end": 120.0,
+  "solver": "auto",
+  "seed": 42
+}

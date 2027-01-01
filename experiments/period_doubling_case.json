@@ -1,0 +1,21 @@
+{
+  "name": "Period-2 Subharmonic Orbit",
+  "category": "duffing",
+  "description": "Holmes Duffing after first period-doubling bifurcation (gamma=0.28).",
+  "model": "duffing",
+  "analysis": "lyapunov",
+  "parameters": {
+    "delta": 0.3,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.28,
+    "omega": 1.2
+  },
+  "initial_state": [
+    0.1,
+    0.0
+  ],
+  "t_end": 200.0,
+  "solver": "auto",
+  "seed": 42
+}

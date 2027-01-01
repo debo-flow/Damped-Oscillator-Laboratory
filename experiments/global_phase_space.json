@@ -1,0 +1,24 @@
+{
+  "name": "Global Phase Space & Basins of Attraction",
+  "category": "global",
+  "description": "Vectorized 40x40 initial-condition grid classifying left-well vs. right-well asymptotic basins.",
+  "model": "duffing",
+  "analysis": "basin",
+  "parameters": {
+    "delta": 0.3,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.25,
+    "omega": 1.2,
+    "grid_n": 40,
+    "x_lim": 2.0,
+    "v_lim": 2.0
+  },
+  "initial_state": [
+    0.0,
+    0.0
+  ],
+  "t_end": 35.0,
+  "solver": "auto",
+  "seed": 42
+}

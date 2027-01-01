@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1A73E8" />
+  <title>Damped Oscillator Laboratory v3.0 — Cross-OS</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="./experiments_data.js" defer></script>
+  <script src="./physics.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="mobile-bar">
+    <button class="menu-toggle" id="menuToggle" type="button">☰ Workbenches</button>
+    <span class="mobile-title">Oscillator Lab v3.0</span>
+    <button class="menu-toggle" id="themeToggleMobile" type="button">Theme</button>
+  </div>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="./icon.svg" alt="Oscillator Lab" />
+        <div>
+          <h1>Oscillator Lab</h1>
+          <span>v3.0 Cross-OS Engine</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-wb="wb-linear" type="button">1. Linear, Resonance &amp; Energy</button>
+        <button class="nav-btn" data-wb="wb-coupled" type="button">2. Coupled 2-DOF &amp; Nonlinear Stiff</button>
+        <button class="nav-btn" data-wb="wb-chaos" type="button">3. Chaos, Lyapunov &amp; Dimension</button>
+        <button class="nav-btn" data-wb="wb-global" type="button">4. Bifurcation &amp; Global Space</button>
+        <button class="nav-btn" data-wb="wb-sysid" type="button">5. Spectral &amp; System ID</button>
+        <button class="nav-btn" data-wb="wb-catalog" type="button">6. Experiment Catalog &amp; Validation</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn" id="themeToggle" type="button">Toggle Dark / Light Theme</button>
+        <button class="btn btn-primary" id="installPwaBtn" type="button" style="display:none;">Install App on Device</button>
+        <div class="os-badge">
+          Runs natively on Windows, macOS, Linux, Android &amp; iOS — zero Streamlit, zero server required.
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ==================== WORKBENCH 1: LINEAR ==================== -->
+      <section class="wb-section active" id="wb-linear">
+        <div class="page-header">
+          <div>
+            <h2>Linear Damped &amp; Driven Oscillator</h2>
+            <p class="page-subtitle">5-regime closed-form analytical solver vs. augmented-state DOPRI5 exact energy closure &amp; Bode FRF</p>
+          </div>
+          <button class="btn btn-primary" id="linDownloadCsv" type="button">Download CSV</button>
+        </div>
+
+        <div class="card">
+          <div class="controls-grid">
+            <div class="field"><label>Mass m</label><input id="lin-m" type="number" step="0.1" min="0.1" value="1.0" /></div>
+            <div class="field"><label>Damping c</label><input id="lin-c" type="number" step="0.05" min="0" value="0.4" /></div>
+            <div class="field"><label>Stiffness k</label><input id="lin-k" type="number" step="0.2" min="0.1" value="4.0" /></div>
+            <div class="field"><label>Duration T (s)</label><input id="lin-T" type="number" step="1" min="2" max="100" value="20" /></div>
+            <div class="field"><label>Initial x0</label><input id="lin-x0" type="number" step="0.1" value="1.0" /></div>
+            <div class="field"><label>Initial v0</label><input id="lin-v0" type="number" step="0.1" value="0.0" /></div>
+            <div class="field"><label>Forcing F0</label><input id="lin-F0" type="number" step="0.1" min="0" value="1.0" /></div>
+            <div class="field"><label>Drive freq &omega;d</label><input id="lin-wd" type="number" step="0.05" min="0.05" value="1.8" /></div>
+          </div>
+        </div>
+
+        <div id="linSecularWarn" class="banner warn" style="display:none;">
+          Exact undamped resonance detected (&zeta; = 0, &omega;d = &omega;0): secular amplitude growth active.
+        </div>
+
+        <div class="metrics-grid" id="linMetrics"></div>
+
+        <div class="tabs" data-tabgroup="lin">
+          <button class="tab-btn active" data-tab="lin-t1" type="button">Time Series &amp; Phase Portrait</button>
+          <button class="tab-btn" data-tab="lin-t2" type="button">Exact Energy &amp; Closure</button>
+          <button class="tab-btn" data-tab="lin-t3" type="button">Bode Resonance Curve</button>
+        </div>
+
+        <div class="tab-panel active" id="lin-t1">
+          <div class="plots-2">
+            <div class="plot-box" id="plot-lin-ts"></div>
+            <div class="plot-box" id="plot-lin-phase"></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="lin-t2">
+          <div class="plots-2">
+            <div class="plot-box" id="plot-lin-energy"></div>
+            <div class="plot-box" id="plot-lin-residual"></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="lin-t3">
+          <div class="plots-2">
+            <div class="plot-box" id="plot-lin-bode-amp"></div>
+            <div class="plot-box" id="plot-lin-bode-phase"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORKBENCH 2: COUPLED & NONLINEAR STIFF ==================== -->
+      <section class="wb-section" id="wb-coupled">
+        <div class="page-header">
+          <div>
+            <h2>Coupled 2-DOF Normal Modes, Duffing &amp; Stiff Van der Pol</h2>
+            <p class="page-subtitle">Generalized eigenmodes, double-well saddle manifolds, and auto-stiff TR-BDF2 with analytic Jacobian</p>
+          </div>
+        </div>
+
+        <div class="tabs" data-tabgroup="cpl">
+          <button class="tab-btn active" data-tab="cpl-t1" type="button">Coupled 2-DOF Modes</button>
+          <button class="tab-btn" data-tab="cpl-t2" type="button">Duffing &amp; Saddle Manifolds</button>
+          <button class="tab-btn" data-tab="cpl-t3" type="button">Van der Pol Auto-Stiff</button>
+        </div>
+
+        <div class="tab-panel active" id="cpl-t1">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>m1</label><input id="c2-m1" type="number" step="0.1" min="0.2" value="1.0" /></div>
+              <div class="field"><label>m2</label><input id="c2-m2" type="number" step="0.1" min="0.2" value="1.5" /></div>
+              <div class="field"><label>k1</label><input id="c2-k1" type="number" step="0.2" min="0.1" value="4.0" /></div>
+              <div class="field"><label>k2 (coupling)</label><input id="c2-k2" type="number" step="0.2" min="0" value="2.0" /></div>
+              <div class="field"><label>k3</label><input id="c2-k3" type="number" step="0.2" min="0.1" value="5.0" /></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="c2Metrics"></div>
+          <div class="plots-2">
+            <div class="plot-box" id="plot-c2-pos"></div>
+            <div class="plot-box" id="plot-c2-energy"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="cpl-t2">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>&delta; (damping)</label><input id="duf-d" type="number" step="0.05" min="0" value="0.25" /></div>
+              <div class="field"><label>&alpha; (linear)</label><input id="duf-a" type="number" step="0.1" value="-1.0" /></div>
+              <div class="field"><label>&beta; (cubic)</label><input id="duf-b" type="number" step="0.1" min="0.1" value="1.0" /></div>
+              <div class="field"><label>&gamma; (forcing)</label><input id="duf-g" type="number" step="0.05" min="0" value="0.30" /></div>
+              <div class="field"><label>&omega; (drive)</label><input id="duf-w" type="number" step="0.05" min="0.2" value="1.2" /></div>
+            </div>
+          </div>
+          <div class="card table-wrap" id="dufEqTable"></div>
+          <div class="plots-2">
+            <div class="plot-box" id="plot-duf-phase"></div>
+            <div class="plot-box" id="plot-duf-pot"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="cpl-t3">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field">
+                <label>Stiffness &mu; <span id="vdp-mu-val">50</span></label>
+                <input id="vdp-mu" type="range" min="0.5" max="300" step="0.5" value="50" />
+              </div>
+              <div class="field"><label>Forcing A</label><input id="vdp-A" type="number" step="0.1" min="0" value="0.0" /></div>
+              <div class="field"><label>Drive &omega;</label><input id="vdp-w" type="number" step="0.1" min="0.1" value="1.0" /></div>
+              <div class="field">
+                <label>Solver Mode</label>
+                <select id="vdp-solver">
+                  <option value="auto" selected>Auto (RK45 &harr; TR-BDF2)</option>
+                  <option value="TR-BDF2">Implicit TR-BDF2 + Analytic Jac</option>
+                  <option value="RK45">Explicit RK45</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="vdpMetrics"></div>
+          <div class="plots-2">
+            <div class="plot-box" id="plot-vdp-ts"></div>
+            <div class="plot-box" id="plot-vdp-phase"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORKBENCH 3: CHAOS ==================== -->
+      <section class="wb-section" id="wb-chaos">
+        <div class="page-header">
+          <div>
+            <h2>Chaos Classification, Lyapunov QR &amp; Fractal Dimension</h2>
+            <p class="page-subtitle">Benettin-Wolf variational QR spectrum, Liouville trace check, stroboscopic Poincar&eacute;, 0-1 test &amp; Grassberger-Procaccia D2</p>
+          </div>
+          <button class="btn btn-primary" id="runChaosBtn" type="button">Run Chaos Suite</button>
+        </div>
+
+        <div class="card">
+          <div class="controls-grid">
+            <div class="field"><label>Damping &delta;</label><input id="ch-d" type="number" step="0.05" min="0.05" value="0.30" /></div>
+            <div class="field"><label>Linear &alpha;</label><input id="ch-a" type="number" step="0.1" value="-1.0" /></div>
+            <div class="field"><label>Cubic &beta;</label><input id="ch-b" type="number" step="0.1" min="0.1" value="1.0" /></div>
+            <div class="field">
+              <label>Forcing &gamma; <span id="ch-g-val">0.50</span></label>
+              <input id="ch-g" type="range" min="0.10" max="0.70" step="0.01" value="0.50" />
+            </div>
+            <div class="field"><label>Drive &omega;</label><input id="ch-w" type="number" step="0.05" min="0.4" value="1.20" /></div>
+            <div class="field"><label>Poincar&eacute; samples</label><input id="ch-n" type="number" step="100" min="300" max="1500" value="800" /></div>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="chaosMetrics"></div>
+
+        <div class="plots-2">
+          <div class="plot-box" id="plot-ch-poincare"></div>
+          <div class="plot-box" id="plot-ch-lyap"></div>
+          <div class="plot-box" id="plot-ch-pq"></div>
+          <div class="plot-box" id="plot-ch-d2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== WORKBENCH 4: GLOBAL SPACE ==================== -->
+      <section class="wb-section" id="wb-global">
+        <div class="page-header">
+          <div>
+            <h2>Bifurcation, Basins of Attraction, FTLE Map &amp; Escape Dynamics</h2>
+            <p class="page-subtitle">Fast client-side RK4 sweeps across parameter and phase space</p>
+          </div>
+        </div>
+
+        <div class="tabs" data-tabgroup="glb">
+          <button class="tab-btn active" data-tab="glb-t1" type="button">Bifurcation &amp; Hysteresis</button>
+          <button class="tab-btn" data-tab="glb-t2" type="button">2D Basins of Attraction</button>
+          <button class="tab-btn" data-tab="glb-t3" type="button">2-Param FTLE Chaos Map</button>
+          <button class="tab-btn" data-tab="glb-t4" type="button">Helmholtz Escape</button>
+        </div>
+
+        <div class="tab-panel active" id="glb-t1">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>&gamma; min</label><input id="bif-gmin" type="number" step="0.02" value="0.18" /></div>
+              <div class="field"><label>&gamma; max</label><input id="bif-gmax" type="number" step="0.02" value="0.54" /></div>
+              <div class="field"><label>Resolution</label><input id="bif-n" type="number" step="20" min="60" max="260" value="180" /></div>
+              <div class="field">
+                <label>Hysteresis Continuation</label>
+                <select id="bif-cont">
+                  <option value="no" selected>Standard Sweep</option>
+                  <option value="yes">Overlay Backward Branch</option>
+                </select>
+              </div>
+              <div class="field"><button class="btn btn-primary" id="runBifBtn" type="button">Compute Bifurcation</button></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="bifMetrics"></div>
+          <div class="plot-box" id="plot-bif" style="min-height:460px;"></div>
+        </div>
+
+        <div class="tab-panel" id="glb-t2">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>Forcing &gamma;</label><input id="bas-g" type="number" step="0.02" min="0" max="0.45" value="0.25" /></div>
+              <div class="field"><label>Damping &delta;</label><input id="bas-d" type="number" step="0.05" min="0.05" max="0.8" value="0.30" /></div>
+              <div class="field"><label>Grid (N &times; N)</label><input id="bas-n" type="number" step="5" min="20" max="70" value="40" /></div>
+              <div class="field"><button class="btn btn-primary" id="runBasinBtn" type="button">Compute Basins</button></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="basinMetrics"></div>
+          <div class="plot-box" id="plot-basin" style="min-height:480px;"></div>
+        </div>
+
+        <div class="tab-panel" id="glb-t3">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>Damping &delta;</label><input id="ftle-d" type="number" step="0.05" min="0.1" max="0.6" value="0.30" /></div>
+              <div class="field"><label>Grid (N &times; N)</label><input id="ftle-n" type="number" step="2" min="8" max="24" value="14" /></div>
+              <div class="field"><button class="btn btn-primary" id="runFtleBtn" type="button">Compute FTLE Map</button></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="ftleMetrics"></div>
+          <div class="plot-box" id="plot-ftle" style="min-height:480px;"></div>
+        </div>
+
+        <div class="tab-panel" id="glb-t4">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>Helmholtz &beta;</label><input id="esc-b" type="number" step="0.01" min="0.02" value="0.10" /></div>
+              <div class="field"><label>Forcing F</label><input id="esc-F" type="number" step="0.005" min="0.04" max="0.22" value="0.11" /></div>
+              <div class="field"><label>Frequency &omega;</label><input id="esc-w" type="number" step="0.05" min="0.4" value="0.85" /></div>
+              <div class="field"><label>Ensemble Size</label><input id="esc-n" type="number" step="50" min="100" max="600" value="350" /></div>
+              <div class="field"><button class="btn btn-primary" id="runEscBtn" type="button">Run Ensemble</button></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="escMetrics"></div>
+          <div class="plots-2">
+            <div class="plot-box" id="plot-esc-surv"></div>
+            <div class="plot-box" id="plot-esc-hist"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORKBENCH 5: SPECTRAL & SYSID ==================== -->
+      <section class="wb-section" id="wb-sysid">
+        <div class="page-header">
+          <div>
+            <h2>Spectral Analysis &amp; Data-Driven System Identification</h2>
+            <p class="page-subtitle">Hann FFT, Parseval Welch PSD, NLS with 95% CI (+ CSV upload), Delay-DMD, and normalized STLSQ SINDy</p>
+          </div>
+        </div>
+
+        <div class="tabs" data-tabgroup="sys">
+          <button class="tab-btn active" data-tab="sys-t1" type="button">FFT &amp; Parseval Welch PSD</button>
+          <button class="tab-btn" data-tab="sys-t2" type="button">NLS &amp; Delay-DMD</button>
+          <button class="tab-btn" data-tab="sys-t3" type="button">Normalized STLSQ SINDy</button>
+        </div>
+
+        <div class="tab-panel active" id="sys-t1">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>Signal Duffing &gamma;</label><input id="sp-g" type="number" step="0.05" min="0.15" max="0.55" value="0.50" /></div>
+              <div class="field"><label>Window T (s)</label><input id="sp-T" type="number" step="20" min="40" max="200" value="100" /></div>
+              <div class="field"><label>Sample Rate (Hz)</label><select id="sp-fs"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></div>
+              <div class="field"><button class="btn btn-primary" id="runSpecBtn" type="button">Compute Spectrum</button></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="specMetrics"></div>
+          <div class="plots-2">
+            <div class="plot-box" id="plot-sp-fft"></div>
+            <div class="plot-box" id="plot-sp-psd"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="sys-t2">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>True c</label><input id="id-c" type="number" step="0.05" min="0.05" value="0.35" /></div>
+              <div class="field"><label>True k</label><input id="id-k" type="number" step="0.5" min="0.5" value="4.0" /></div>
+              <div class="field"><label>Noise std</label><input id="id-noise" type="number" step="0.005" min="0" max="0.1" value="0.02" /></div>
+              <div class="field"><label>Or Upload CSV (t, x)</label><input id="id-csv" type="file" accept=".csv" /></div>
+              <div class="field"><button class="btn btn-primary" id="runNlsBtn" type="button">Identify System</button></div>
+            </div>
+          </div>
+          <div class="metrics-grid" id="nlsMetrics"></div>
+          <div class="plot-box" id="plot-nls" style="min-height:430px;"></div>
+        </div>
+
+        <div class="tab-panel" id="sys-t3">
+          <div class="card">
+            <div class="controls-grid">
+              <div class="field"><label>SINDy noise std</label><input id="sy-noise" type="number" step="0.001" min="0" max="0.03" value="0.005" /></div>
+              <div class="field"><label>STLSQ threshold</label><input id="sy-thresh" type="number" step="0.01" min="0.02" max="0.25" value="0.08" /></div>
+              <div class="field"><label>Savitzky-Golay win</label><input id="sy-win" type="number" step="4" min="11" max="61" value="31" /></div>
+              <div class="field"><button class="btn btn-primary" id="runSindyBtn" type="button">Discover Equation</button></div>
+            </div>
+          </div>
+          <div id="sindyBanner" class="banner success"></div>
+          <div class="card table-wrap" id="sindyTable"></div>
+        </div>
+      </section>
+
+      <!-- ==================== WORKBENCH 6: CATALOG & VALIDATION ==================== -->
+      <section class="wb-section" id="wb-catalog">
+        <div class="page-header">
+          <div>
+            <h2>Repaired 20-Experiment Catalog &amp; Live Validation</h2>
+            <p class="page-subtitle">All 20 ASCII-clean Pydantic-validated JSON configs plus live RK4 O(&Delta;t&sup4;) &amp; stiff solver benchmarks</p>
+          </div>
+          <button class="btn btn-primary" id="runBenchBtn" type="button">Run Live Benchmarks</button>
+        </div>
+
+        <div class="card table-wrap" id="catalogTable"></div>
+
+        <div class="card">
+          <div class="controls-grid" style="margin-bottom:12px;">
+            <div class="field"><label>Inspect Experiment JSON</label><select id="expSelect"></select></div>
+            <div class="field"><button class="btn btn-primary" id="downloadExpJson" type="button">Download Selected JSON</button></div>
+          </div>
+          <pre class="json-view" id="expJsonView"></pre>
+        </div>
+
+        <div class="card" id="benchCard" style="display:none;">
+          <h3 style="margin-top:0;">Live Numerical Verification Results</h3>
+          <div id="benchSummary" class="banner success"></div>
+          <div class="table-wrap" id="benchTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

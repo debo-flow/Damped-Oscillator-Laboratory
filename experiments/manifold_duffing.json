@@ -1,0 +1,22 @@
+{
+  "name": "Unforced Double-Well Saddle Manifolds",
+  "category": "global",
+  "description": "Computes unstable (W^u) and stable (W^s) separatrix branches from the origin saddle equilibrium.",
+  "model": "duffing",
+  "analysis": "manifold",
+  "parameters": {
+    "delta": 0.25,
+    "alpha": -1.0,
+    "beta": 1.0,
+    "gamma": 0.0,
+    "omega": 1.0,
+    "r_max": 2.4
+  },
+  "initial_state": [
+    0.0,
+    0.0
+  ],
+  "t_end": 25.0,
+  "solver": "auto",
+  "seed": 42
+}
